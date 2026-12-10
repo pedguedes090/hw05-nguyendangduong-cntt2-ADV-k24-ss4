@@ -41,6 +41,20 @@ function list() {
   }
 }
 
+function rename(args) {
+  const text = args[0] || '';
+  if (!/^\d+$/.test(text)) fail(`Số việc không hợp lệ: "${text}".`);
+  const title = args.slice(1).join(' ').trim();
+  if (title === '') fail('Tên mới không được để rỗng.');
+  const data = load();
+  const task = data.tasks.find(t => t.id === Number(text));
+  if (!task) fail(`Không có việc #${text}.`);
+  const oldTitle = task.title;
+  task.title = title;
+  save(data);
+  console.log(`Đã đổi tên #${task.id}: ${oldTitle} -> ${task.title}`);
+}
+
 function done(args) {
   const text = args[0] || '';
   if (!/^\d+$/.test(text)) fail(`Số việc không hợp lệ: "${text}".`);
@@ -53,8 +67,8 @@ function done(args) {
 }
 
 const [command, ...args] = process.argv.slice(2);
-const commands = { add, list, done };
+const commands = { add, list, done, rename };
 if (!commands[command]) {
-  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số>');
+  fail('Cách dùng: node todo.js add "<tên việc>" | list | done <số> | rename <số> <tên mới>');
 }
 commands[command](args);
